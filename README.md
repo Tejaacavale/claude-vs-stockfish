@@ -46,9 +46,10 @@ Why this matters:
 | Claude Haiku 4.5 | LOSS (0-1) | 21 | Checkmate |
 | Claude Sonnet 4 | LOSS (0-1) | 17 | Checkmate |
 | Claude Opus 4 | LOSS (0-1) | 19 | Checkmate |
-| Claude Fable 5 | LOSS (0-1) | 17 | Checkmate |
 
-**Overall score — Claude models: 0 / Stockfish: 4**
+**Overall score — Claude models: 0 / Stockfish: 3**
+
+> A stateless Fable 5 game was originally recorded here but has been **withdrawn**: API errors during the run triggered the forced-move fallback repeatedly, so the moves on the board were not all the model's own. A clean stateless Fable 5 game will be re-run for a fair comparison against chat mode.
 
 ### Chat + tool use (2026-06-10) — Fable 5
 
@@ -59,7 +60,7 @@ Why this matters:
 Early observations from the chat-mode game:
 
 - **Zero illegal moves** across all 35 moves — versus the stateless runner, which needed a lenient multi-pass parser and retry loop.
-- **Twice as long a game** (35 moves vs 17 in stateless mode), with a coherent opening (an English Attack formation against a Philidor) and a genuinely promising middlegame — Fable had a passed pawn one square from promotion on move 21.
+- **Notably longer survival than any stateless game** (35 moves vs 17–21), with a coherent opening (an English Attack formation against a Philidor) and a genuinely promising middlegame — Fable had a passed pawn one square from promotion on move 21.
 - The loss traced to a single tactical blunder (`22.Bxh6??` allowing `Qh4+`), after which Stockfish converted cleanly, mating with the quiet `35...f6#`.
 - 34 thinking blocks + 7 mid-game commentaries captured in the transcript for analysis.
 
@@ -73,8 +74,6 @@ claude-vs-stockfish/
 ├── fable_chess_chat.py     # Chat-mode runner — persistent conversation + play_move tool
 ├── requirements.txt
 ├── games/                  # PGN output
-│   ├── all_games.pgn
-│   ├── Claude_Fable_5.pgn
 │   ├── Claude_Haiku_4.5.pgn
 │   ├── Claude_Opus_4.pgn
 │   ├── Claude_Sonnet_4.pgn

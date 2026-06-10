@@ -1,9 +1,0 @@
-[Event "Claude vs Stockfish"]
-[Site "?"]
-[Date "2026.06.09"]
-[Round "?"]
-[White "Claude Fable 5"]
-[Black "Stockfish (skill 10)"]
-[Result "0-1"]
-
-1. e4 c5 2. Nf3 d6 3. d4 Qd7 4. Nc3 cxd4 5. Nxd4 Qd8 6. Bc4 Nc6 7. O-O h6 8. Be3 Nf6 9. f4 e6 10. Qf3 Nxd4 11. Bxd4 Bd7 12. e5 Bc6 13. Bxa7 Bxf3 14. Bb8 Qb6+ 15. Rf2 Ng4 16. Bc7 Qxf2+ 17. Kh1 Bxg2# 0-1
