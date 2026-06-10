@@ -1,7 +1,16 @@
+"""Sanity check: Stockfish self-play. Verifies the engine integration works."""
+
+import shutil
+import sys
+
 import chess
 import chess.engine
 
-engine = chess.engine.SimpleEngine.popen_uci(r"/Users/tejascavale/Downloads/stockfish/stockfish-macos-x86-64")
+stockfish_path = shutil.which("stockfish")
+if not stockfish_path:
+    sys.exit("Stockfish not found on PATH. Install it (e.g. `brew install stockfish`).")
+
+engine = chess.engine.SimpleEngine.popen_uci(stockfish_path)
 
 board = chess.Board()
 while not board.is_game_over():

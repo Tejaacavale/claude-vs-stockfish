@@ -11,6 +11,9 @@ Usage:
 
 import os
 import re
+import argparse
+import shutil
+import sys
 import time
 import chess
 import chess.engine
@@ -20,6 +23,7 @@ from datetime import datetime
 
 API_KEY = os.environ["ANTHROPIC_API_KEY"]
 
+# Default roster — override with --models id1,id2,...
 MODELS = [
     ("claude-haiku-4-5-20251001", "Claude Haiku 4.5"),
     ("claude-sonnet-4-6",         "Claude Sonnet 4"),
@@ -27,11 +31,25 @@ MODELS = [
     ("claude-fable-5",            "Claude Fable 5"),
 ]
 
-STOCKFISH_PATH  = "/opt/homebrew/bin/stockfish"
 STOCKFISH_SKILL = 10      # 0–20; ~10 ≈ 1800 ELO
 STOCKFISH_TIME  = 0.1     # seconds per move
 MAX_MOVES       = 150     # safety cap
 MAX_RETRIES     = 4       # retries if the model returns an illegal/unparseable move
+
+
+def parse_args():
+    p = argparse.ArgumentParser(description="Claude models (stateless prompting) vs Stockfish")
+    p.add_argument("--models", default=None,
+                   help="Comma-separated Anthropic model IDs (default: built-in roster)")
+    p.add_argument("--skill", type=int, default=STOCKFISH_SKILL,
+                   help=f"Stockfish skill level 0-20 (default: {STOCKFISH_SKILL})")
+    p.add_argument("--move-time", type=float, default=STOCKFISH_TIME,
+                   help=f"Stockfish seconds per move (default: {STOCKFISH_TIME})")
+    p.add_argument("--stockfish", default=None,
+                   help="Path to stockfish binary (default: auto-detect on PATH)")
+    p.add_argument("--output-dir", default="games",
+                   help="Directory for PGN output (default: games/)")
+    return p.parse_args()
 
 # ── prompting ─────────────────────────────────────────────────────────────────
 
@@ -193,17 +211,31 @@ def play_game(
 # ── main ──────────────────────────────────────────────────────────────────────
 
 def main():
+    global STOCKFISH_SKILL, STOCKFISH_TIME
+    args = parse_args()
+    STOCKFISH_SKILL = args.skill
+    STOCKFISH_TIME  = args.move_time
+
+    stockfish_path = args.stockfish or shutil.which("stockfish")
+    if not stockfish_path:
+        sys.exit("Stockfish not found on PATH. Install it (e.g. `brew install stockfish`) "
+                 "or pass --stockfish /path/to/stockfish")
+
+    models = MODELS
+    if args.models:
+        models = [(mid.strip(), mid.strip()) for mid in args.models.split(",")]
+
     client = anthropic.Anthropic(api_key=API_KEY)
-    engine = chess.engine.SimpleEngine.popen_uci(STOCKFISH_PATH)
+    engine = chess.engine.SimpleEngine.popen_uci(stockfish_path)
     engine.configure({"Skill Level": STOCKFISH_SKILL})
 
-    output_dir = "games"
+    output_dir = args.output_dir
     os.makedirs(output_dir, exist_ok=True)
 
     results   = []
     all_games = []
 
-    for model_id, model_name in MODELS:
+    for model_id, model_name in models:
         game, result = play_game(model_id, model_name, client, engine)
         results.append((model_name, result))
         all_games.append(game)

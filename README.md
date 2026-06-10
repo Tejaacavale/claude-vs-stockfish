@@ -18,7 +18,7 @@ The project has two runners that probe the same question with different interact
 
 One fresh API call per move. The model sees the current FEN + legal move list and returns a single SAN move. No memory of its own previous reasoning.
 
-### 2. Chat + tool use (`fable_chess_chat.py`) — *new*
+### 2. Chat + tool use (`chess_chat.py`) — *new*
 
 One **persistent conversation** for the whole game. The model holds a `play_move` tool; each call validates the move, pushes it to the board, has Stockfish auto-respond, and returns the updated state (FEN, legal moves, game-over flag) as the tool result. The game loops until the tool reports game over.
 
@@ -71,7 +71,9 @@ All games are in [`games/`](games/) — load them in any PGN viewer (e.g. [Liche
 ```
 claude-vs-stockfish/
 ├── chess_vs_stockfish.py   # Stateless runner — one API call per move, all models sequentially
-├── fable_chess_chat.py     # Chat-mode runner — persistent conversation + play_move tool
+├── chess_chat.py           # Chat-mode runner — persistent conversation + play_move tool
+├── CONTRIBUTING.md         # How to extend the project
+├── LICENSE                 # MIT
 ├── requirements.txt
 ├── games/                  # PGN output
 │   ├── Claude_Haiku_4.5.pgn
@@ -98,16 +100,18 @@ pip install -r requirements.txt
 
 export ANTHROPIC_API_KEY="sk-ant-..."
 
-# Stateless tournament (all models)
+# Stateless tournament (default roster of models)
 python chess_vs_stockfish.py
+python chess_vs_stockfish.py --models claude-haiku-4-5,claude-sonnet-4-6 --skill 5
 
-# Chat-mode game (Fable 5, persistent conversation + tool use)
-python fable_chess_chat.py
+# Chat-mode game (persistent conversation + tool use; defaults to Fable 5)
+python chess_chat.py
+python chess_chat.py --model claude-sonnet-4-6 --skill 5
 ```
 
-PGN files will be written to `games/`; chat-mode transcripts to `transcripts/`.
+Both runners take `--skill 0-20`, `--move-time`, `--stockfish /path/to/binary` (auto-detected from PATH by default), and `--output-dir`. Run with `--help` for everything.
 
-To change which models are tested or adjust Stockfish difficulty, edit the `MODELS` list / `MODEL` constant and `STOCKFISH_SKILL` at the top of either script.
+PGN files are written to `games/`; chat-mode transcripts to `transcripts/`.
 
 > **Note:** the API key is read exclusively from the `ANTHROPIC_API_KEY` environment variable — never hardcode keys in the scripts.
 
@@ -128,3 +132,11 @@ To change which models are tested or adjust Stockfish difficulty, edit the `MODE
 **Chat mode:** a single conversation with a `play_move` tool, using adaptive thinking (`thinking: {type: "adaptive", display: "summarized"}`). Tool results carry the post-move FEN, Stockfish's reply, and the legal move list, so the model always reasons from ground truth while keeping its own prior reasoning in context. Illegal moves return a structured error through the tool result and the model retries in-conversation.
 
 `max_tokens=16000` is set intentionally to accommodate extended thinking without truncation.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) — it covers setup, repo conventions, the transcript JSON format, and a table of extension points (new models, prompting ablations, move-quality analysis, Chess960, other engines).
+
+## License
+
+[MIT](LICENSE)
